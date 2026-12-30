@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Baromètre des marchés – Note méthodologique</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+@page { size: A4; margin: 11mm 14mm 10mm; }
+* { box-sizing: border-box; }
+body { margin: 0; font: 8.9pt/1.38 Inter, system-ui, sans-serif; color: #16191f; }
+.top { display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 2px solid #16191f; padding-bottom: 6px; margin-bottom: 9px; }
+.eyebrow { font-size: 7.5pt; letter-spacing: .08em; text-transform: uppercase; color: #5d6470; font-weight: 600; }
+h1 { font-size: 17pt; margin: 2px 0 0; letter-spacing: -.01em; }
+.names { font-size: 8.6pt; color: #5d6470; margin-top: 3px; }
+.meta { text-align: right; font-size: 8.5pt; color: #5d6470; }
+.meta a { color: #2f5bd3; font-weight: 600; text-decoration: none; font-size: 9.5pt; }
+h2 { font-size: 10.3pt; margin: 9px 0 3px; color: #2f5bd3; }
+p { margin: 0 0 5px; }
+table { width: 100%; border-collapse: collapse; font-size: 8.1pt; margin: 2px 0 5px; }
+th { text-align: left; font-weight: 600; color: #5d6470; font-size: 7.4pt; text-transform: uppercase; letter-spacing: .04em; padding: 3px 5px; border-bottom: 1px solid #c9cdd4; }
+td { padding: 2.2px 5px; border-bottom: 1px solid #e6e8ec; vertical-align: top; }
+td.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+tr.total td { font-weight: 700; border-bottom: none; border-top: 1px solid #16191f; }
+code { font-size: 7.8pt; color: #5d6470; }
+ul { margin: 2px 0 6px; padding-left: 15px; }
+li { margin-bottom: 2.5px; }
+.box { background: #f2f4f8; border-left: 3px solid #2f5bd3; padding: 6px 10px; margin: 6px 0 4px; }
+.box p:last-child { margin: 0; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.break { break-before: page; }
+.small { font-size: 8pt; color: #5d6470; }
+</style>
+</head>
+<body>
+
+<div class="top">
+  <div>
+    <div class="eyebrow">KEDGE BS · Gestion d'actifs 2025-2026</div>
+    <h1>Baromètre des marchés : note méthodologique</h1>
+    <div class="names">Valentin LARCHIER · Mallia RICHARD · Arthur MOUGEOT-DAMIDOT · Emilie LAVIELLE</div>
+  </div>
+  <div class="meta">
+    <a href="https://barometre-gestion-actifs.vercel.app">barometre-gestion-actifs.vercel.app</a><br>
+    Données au 16 novembre 2026
+  </div>
+</div>
+
+<p>Notre baromètre résume l'environnement économique et financier en un <b>score de 0 à 100</b> (100 = favorable aux marchés). Il agrège 7 indicateurs collectés automatiquement chaque jour, avec un historique depuis novembre 2022. Le site affiche le score du jour, son évolution et la contribution de chaque indicateur.</p>
+
+<h2>1. Choix des indicateurs et sources</h2>
+<p>Nous avons privilégié des indicateurs <b>à haute fréquence et à pouvoir d'anticipation</b>. Le PIB a été écarté : trimestriel, tardif et révisé, il n'anticipe rien.</p>
+<table>
+  <tr><th>Indicateur</th><th>Famille</th><th>Ce qu'il apporte</th><th>Source (code)</th></tr>
+  <tr><td>VIX</td><td>Risque</td><td>Volatilité implicite : stress des investisseurs</td><td>Yahoo Finance <code>^VIX</code></td></tr>
+  <tr><td>S&amp;P 500</td><td>Marchés</td><td>Tendance du marché actions directeur</td><td>Yahoo Finance <code>^GSPC</code></td></tr>
+  <tr><td>CAC 40</td><td>Marchés</td><td>Tendance du marché actions européen</td><td>Yahoo Finance <code>^FCHI</code></td></tr>
+  <tr><td>Courbe 10 ans − 2 ans US</td><td>Taux / croissance</td><td>Une courbe inversée précède souvent les récessions</td><td>FRED <code>T10Y2Y</code></td></tr>
+  <tr><td>Spread High Yield</td><td>Risque / crédit</td><td>Prime exigée sur les entreprises risquées</td><td>FRED <code>BAMLH0A0HYM2</code></td></tr>
+  <tr><td>Inflation US (CPI)</td><td>Inflation</td><td>Distance à l'objectif de 2 % de la Fed</td><td>FRED <code>CPIAUCSL</code></td></tr>
+  <tr><td>Taux 2 ans US</td><td>Taux / politique monétaire</td><td>Anticipations sur la politique de la Fed</td><td>FRED <code>DGS2</code></td></tr>
+</table>
+
+<h2>2. Méthode de collecte</h2>
+<p>Sources : <b>FRED</b> (base publique de la Réserve fédérale de St. Louis) et <b>Yahoo Finance</b> (plateforme de données de marché), sans clé d'API. Un script <b>Python</b> (pandas) interroge l'API de Yahoo Finance et les fichiers CSV de FRED, puis aligne les 7 séries sur un calendrier quotidien commun. Les séries moins fréquentes (CPI mensuel) gardent leur dernière valeur publiée. Un second script calcule les notes et le score et les exporte pour le site. <b>GitHub Actions</b> exécute ces deux scripts chaque soir du lundi au vendredi, après la clôture de Wall Street (cours définitifs du jour), et <b>Vercel</b> republie automatiquement le site à chaque nouvelle donnée : le baromètre se met à jour sans intervention.</p>
+
+<h2>3. Normalisation</h2>
+<p>Chaque indicateur devient une note de 0 à 100 (100 = favorable). Nous avons utilisé les quatre méthodes vues en cours, selon la nature de chaque indicateur.</p>
+<table>
+  <tr><th>Indicateur</th><th>Méthode</th><th>Paramètres et justification</th></tr>
+  <tr><td>VIX</td><td>Min-Max inversé</td><td>12 → 100 (marché serein), 35 → 0 (panique). Bornes tirées des niveaux historiques usuels.</td></tr>
+  <tr><td>S&amp;P 500, CAC 40</td><td>Z-score</td><td>Écart (%) du cours à sa moyenne 200 jours, centré-réduit sur l'historique puis converti en percentile (loi normale).</td></tr>
+  <tr><td>Courbe des taux</td><td>Min-Max</td><td>−1 point → 0 (forte inversion), +1,5 point → 100 (pente normale).</td></tr>
+  <tr><td>Spread High Yield</td><td>Min-Max inversé</td><td>7 % → 0 (stress de crédit), 2,5 % → 100.</td></tr>
+  <tr><td>Inflation</td><td>Cible</td><td>CPI transformé en glissement annuel. 2 % → 100, −25 points par point d'écart (4 % → 50, 6 % → 0). La déflation est aussi pénalisée.</td></tr>
+  <tr><td>Taux 2 ans</td><td>Z-score inversé</td><td>Variation sur 6 mois : une hausse signale un resserrement monétaire anticipé, donc défavorable.</td></tr>
+</table>
+
+<h2>4. Pondération et score global</h2>
+<div class="two">
+<div>
+<table style="margin:0">
+  <tr><th>Bloc</th><th>Indicateurs</th><th class="n">Poids</th></tr>
+  <tr><td>Risque</td><td>VIX 20 %, spread HY 15 %</td><td class="n">35 %</td></tr>
+  <tr><td>Taux</td><td>Courbe 15 %, taux 2 ans 15 %</td><td class="n">30 %</td></tr>
+  <tr><td>Actions</td><td>S&amp;P 500 15 %, CAC 40 10 %</td><td class="n">25 %</td></tr>
+  <tr><td>Inflation</td><td>CPI</td><td class="n">10 %</td></tr>
+</table>
+</div>
+<div>
+<p style="margin:0">Score = <b>moyenne pondérée</b> des 7 notes. Le risque pèse le plus car il réagit immédiatement aux chocs ; les taux ensuite, pour leur pouvoir d'anticipation. Le S&amp;P 500 pèse plus que le CAC 40 (marché directeur). L'inflation, mensuelle et tardive, pèse le moins.</p>
+</div>
+</div>
+<p><b>Lecture :</b> au-dessus de 65, environnement favorable ; entre 35 et 65, neutre ; sous 35, dégradé. Si une donnée manque (le spread High Yield n'est disponible que sur 3 ans), les poids des indicateurs disponibles sont rééquilibrés.</p>
+
+<h2 class="break">5. Analyse et interprétation</h2>
+
+<p><b>Quels indicateurs pèsent le plus ?</b> Le poids affiché ne dit pas tout : un indicateur ne fait bouger le score que si sa note varie. Nous avons donc mesuré, sur novembre 2022 – novembre 2026, la variabilité de chaque contribution et sa corrélation avec le score.</p>
+<table>
+  <tr><th>Indicateur</th><th class="n">Poids</th><th class="n">Note moyenne</th><th class="n">Variabilité de la contribution (écart-type, pts)</th><th class="n">Corrélation avec le score</th></tr>
+  <tr><td>S&amp;P 500</td><td class="n">15 %</td><td class="n">56</td><td class="n">3,8</td><td class="n">0,79</td></tr>
+  <tr><td>Taux 2 ans</td><td class="n">15 %</td><td class="n">58</td><td class="n">3,8</td><td class="n">0,71</td></tr>
+  <tr><td>VIX</td><td class="n">20 %</td><td class="n">76</td><td class="n">3,3</td><td class="n">0,58</td></tr>
+  <tr><td>Courbe des taux</td><td class="n">15 %</td><td class="n">40</td><td class="n">3,0</td><td class="n">0,47</td></tr>
+  <tr><td>CAC 40</td><td class="n">10 %</td><td class="n">52</td><td class="n">2,8</td><td class="n">0,00</td></tr>
+  <tr><td>Inflation</td><td class="n">10 %</td><td class="n">65</td><td class="n">2,4</td><td class="n">0,72</td></tr>
+  <tr><td>Spread High Yield</td><td class="n">15 %</td><td class="n">87</td><td class="n">1,1</td><td class="n">0,46</td></tr>
+</table>
+<ul>
+  <li><b>Le S&amp;P 500 et le taux 2 ans sont les vrais moteurs du score</b> : ce sont eux qui le font le plus varier et qui suivent le plus ses mouvements. Le score capte donc surtout la tendance du marché américain et les anticipations sur la Fed.</li>
+  <li><b>Le spread High Yield pèse peu en pratique</b> malgré ses 15 % : les spreads sont restés bas sur toute la période (note moyenne de 87), si bien qu'il n'a presque pas fait varier le score. Il joue un rôle de « garde-fou », qui ne s'activerait qu'en cas de crise du crédit.</li>
+  <li><b>Le CAC 40 n'est pas corrélé au score</b> : le marché européen a suivi un cycle différent du marché américain. Il apporte une information propre, ce qui justifie de le garder.</li>
+  </ul>
+
+<p><b>Quels signaux donne le score aujourd'hui ?</b> Au 16 novembre 2026, le score est de <b>52/100 (neutre)</b>, contre 68 trois mois plus tôt et un plus haut de 82 en janvier 2026. Le climat se dégrade, sans panique.</p>
+<table>
+  <tr><th>Indicateur</th><th class="n">Valeur</th><th class="n">Note</th><th class="n">Contribution</th><th>Lecture</th></tr>
+  <tr><td>Spread High Yield</td><td class="n">3,20 %</td><td class="n">84</td><td class="n">12,7</td><td>Pas de tension sur le crédit</td></tr>
+  <tr><td>VIX</td><td class="n">20,0</td><td class="n">65</td><td class="n">13,0</td><td>Stress modéré, sous les niveaux de crise</td></tr>
+  <tr><td>Inflation</td><td class="n">3,82 %</td><td class="n">55</td><td class="n">5,5</td><td>Toujours nettement au-dessus de la cible</td></tr>
+  <tr><td>Courbe des taux</td><td class="n">+0,27 pt</td><td class="n">51</td><td class="n">7,6</td><td>N’est plus inversée, mais reste plate</td></tr>
+  <tr><td>CAC 40</td><td class="n">8 386</td><td class="n">50</td><td class="n">5,0</td><td>Tendance neutre</td></tr>
+  <tr><td>S&amp;P 500</td><td class="n">7 562</td><td class="n">31</td><td class="n">4,7</td><td>Perte de dynamique par rapport à sa tendance</td></tr>
+  <tr><td>Taux 2 ans</td><td class="n">4,86 %</td><td class="n">26</td><td class="n">3,8</td><td>Hausse sur 6 mois : durcissement de la Fed anticipé</td></tr>
+  <tr class="total"><td>Score global</td><td></td><td></td><td class="n">52</td><td>Neutre, en baisse</td></tr>
+</table>
+<div class="box">
+<p><b>Notre lecture :</b> les indicateurs de stress (VIX, crédit) restent calmes, mais les indicateurs qui anticipent se dégradent. Le marché intègre un resserrement monétaire, sur fond d'inflation persistante proche de 4 %, et le marché américain a perdu sa tendance haussière. Le signal est celui d'une <b>prudence accrue</b> plutôt que d'une crise : à surveiller en priorité, une remontée du VIX au-dessus de 25 ou un écartement des spreads de crédit, qui feraient basculer le score sous 35.</p>
+</div>
+
+<p><b>Limites et pistes d'amélioration.</b></p>
+<ul>
+  <li><b>Le score décrit le climat, il ne prédit pas les marchés.</b> Sur 2022-2026, il est même négativement corrélé au rendement du S&amp;P 500 sur les 6 mois suivants (−0,39) : le point bas de fin 2022 a précédé un fort rebond. C'est cohérent avec l'idée que les marchés anticipent la reprise quand le climat est encore mauvais. Le baromètre doit donc être lu comme un indicateur de risque, pas comme un signal d'achat ou de vente.</li>
+    <li><b>Choix subjectifs</b> : les bornes Min-Max et les poids relèvent de notre jugement. Les Z-scores utilisent tout l'historique (information future pour les dates passées) : une fenêtre glissante serait plus rigoureuse. L'historique (4 ans, surtout haussier) est court.</li>
+  <li><b>Biais américain</b> : 5 indicateurs sur 7 sont américains. Ajouter des données européennes (taux BCE, spread OAT-Bund) rendrait le baromètre plus pertinent pour un investisseur européen.</li>
+</ul>
+<p class="small">Projet pédagogique. Sources : FRED (Federal Reserve Bank of St. Louis), Yahoo Finance. Code source : github.com/val5922/Barometre-Gestion-Actifs</p>
+
+</body>
+</html>

@@ -1,11 +1,12 @@
-# Mise à jour automatique du baromètre, du lundi au vendredi à 21h30 UTC
-# (22h30 à Paris en hiver, 23h30 en été) : après la clôture de Wall Street (22h à Paris),
-# pour avoir les cours définitifs du jour.
+# Mise à jour automatique du baromètre, du lundi au vendredi, toutes les 3 heures
+# de 8h17 à 23h17 (heure de Paris en hiver). Plusieurs passages par jour : si GitHub
+# lance une mise à jour en retard, le site n'est pas bloqué pour autant.
+# La dernière, après la clôture de Wall Street (22h à Paris), donne les cours définitifs.
 name: Mise à jour du baromètre
 
 on:
   schedule:
-    - cron: "30 21 * * 1-5"
+    - cron: "17 7,10,13,16,19,22 * * 1-5"
   workflow_dispatch: # permet aussi de lancer la mise à jour à la main depuis GitHub
 
 permissions:

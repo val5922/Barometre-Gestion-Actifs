@@ -10,7 +10,9 @@ Résultat : data/score.csv (les 7 notes + le score global, jour par jour).
 
 import json
 import math
+from datetime import datetime
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 import pandas as pd
 
@@ -118,7 +120,8 @@ def exporter_site(brut, notes, inflation):
         "TAUX_2A": round(brut.loc[dernier, "TAUX_2A"], 2),
     }
     data = {
-        "mise_a_jour": dernier.strftime("%Y-%m-%d"),
+        "mise_a_jour": dernier.strftime("%Y-%m-%d"),  # date des derniers cours
+        "genere_le": datetime.now(ZoneInfo("Europe/Paris")).strftime("%Y-%m-%dT%H:%M"),
         "debut": debut.strftime("%Y-%m-%d"),
         "poids": POIDS,
         "valeurs_brutes": valeurs_brutes,

@@ -187,7 +187,14 @@ fetch("data.json").then(r => r.json()).then(D => {
   v.textContent = zone(score);
   v.style.color = couleur(score);
   v.style.background = couleur(score) + "1f";
-  document.getElementById("date").textContent = "Mis à jour le " + dateFr(D.mise_a_jour);
+  // Date et heure de la mise à jour (heure de Paris), plus la date des cours si elle diffère
+  let txt = "Mis à jour le " + dateFr(D.mise_a_jour);
+  if (D.genere_le) {
+    const [jour, heure] = D.genere_le.split("T");
+    txt = "Mis à jour le " + dateFr(jour) + ", " + heure;
+    if (jour !== D.mise_a_jour) txt += "<br>Derniers cours : " + dateFr(D.mise_a_jour);
+  }
+  document.getElementById("date").innerHTML = txt;
 
   // Signaux du jour : variation sur 1 mois, meilleur et pire indicateur
   const lignes = [];
